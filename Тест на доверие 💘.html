@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тест на доверие 💘</title>
+<meta name="claude:search" content="Шуточный тест на доверие для пары с кнопками ответов и неожиданным финалом с фейерверками. Яркая розово-сливовая страница, интерактивный квиз для партнёра.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#35103f;--card:#fff3f7;--ink:#35103f;--on:#fff3f7;--pink:#ff4f8b;--sun:#ffd24a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:var(--bg);color:var(--on);font:500 17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+main{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:40px 20px;text-align:center}
+h1{font:800 clamp(24px,7vw,34px)/1.25 Unbounded,system-ui,sans-serif;margin-bottom:16px;overflow-wrap:break-word}
+h2{font:600 20px/1.35 Unbounded,system-ui,sans-serif;margin:18px 0 22px}
+.big{font-size:72px;line-height:1.2}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:26px 20px;margin-top:18px}
+button{display:block;width:100%;font:800 17px Nunito,system-ui,sans-serif;padding:15px;margin-top:12px;border:2px solid var(--pink);border-radius:99px;background:transparent;color:inherit;cursor:pointer}
+button.main,button:active{background:var(--pink);color:#fff}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.bar{height:12px;border-radius:9px;background:#ffffff30;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .4s}
+.note{min-height:52px;margin-top:14px;font-weight:800;color:var(--sun)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main id="app"></main>
+<script>
+const app=document.getElementById('app');
+const Q=[
+ ['🤝','Если что-то случится, ты останешься со мной?',['Конечно, я никуда не денусь','Смотря что случилось…','А что уже случилось?!'],['Записано. Обратной дороги нет 😌','Осторожный какой 🤨','Скоро узнаешь 👀']],
+ ['⛈️','Когда всё будет очень плохо, ты будешь со мной до конца?',['До самого конца','Буду, и еду принесу','Мне уже страшно'],['Красиво сказал 🥹','Вот это серьёзный подход 🍜','Дыши. Пока дыши 😅']],
+ ['⚖️','Ты готов отвечать за свои поступки?',['Да, за все','За большинство','Это был не я'],['Смелое заявление 😏','А за меньшинство кто? 🤔','Алиби не принимается 🕵️']],
+ ['🌡️','Как оцениваешь своё настроение после последних событий?',['10 из 10, всё отлично','5 из 10, что-то чувствую','Каких событий?!'],['Интересно, надолго ли 😇','Чуйка работает 🔮','Вот сейчас и расскажу 📅']]
+];
+let n=0;
+function start(){
+ app.innerHTML='<div class="big">💘</div><h1>Тест на доверие</h1><p>4 вопроса. Отвечай честно, в конце тебя ждёт результат. Очень важный.</p><button class="main">Начать тест</button>';
+ app.querySelector('button').onclick=()=>{n=0;ask()};
+}
+function ask(){
+ const [e,q,a,r]=Q[n];
+ app.innerHTML=`<div class="bar"><i style="width:${n*25}%"></i></div><div class="card"><div class="big">${e}</div><h2>${q}</h2>${a.map(t=>`<button>${t}</button>`).join('')}<p class="note" aria-live="polite"></p></div>`;
+ const bs=app.querySelectorAll('button');
+ bs.forEach((b,i)=>b.onclick=()=>{
+  bs.forEach(x=>x.disabled=true);b.classList.add('main');
+  app.querySelector('.note').textContent=r[i];
+  setTimeout(()=>{++n<Q.length?ask():load()},1400);
+ });
+}
+function load(){
+ const s=['Анализируем ответы…','Проверяем уровень доверия…','Сверяемся с календарём… 📅','Есть новости!'];
+ app.innerHTML='<div class="big">🔮</div><h2></h2><div class="bar"><i style="width:0"></i></div>';
+ let i=0;const step=()=>{
+  if(i===s.length)return result();
+  app.querySelector('h2').textContent=s[i];
+  app.querySelector('i').style.width=++i*25+'%';
+  setTimeout(step,1100);
+ };step();
+}
+function result(){
+ app.innerHTML='<div class="big">🎉</div><h1>Поздравляем!</h1><h1>Ты НЕ будешь папой!</h1><div class="card"><h2>Пошли месячные 🩸</h2><p>Уровень доверия: 100%. Можешь выдохнуть.</p><p><b>Твой приз:</b> право принести мне шоколадку и грелку 🍫</p></div><button class="main" id="boom">Ещё салют 🎆</button><button id="again">Пройти заново</button>';
+ document.getElementById('boom').onclick=()=>show(8);
+ document.getElementById('again').onclick=start;
+ scrollTo(0,0);show(12);
+}
+const c=document.getElementById('fx'),x=c.getContext('2d');
+let P=[],run=false;
+const col=['#ff4f8b','#ffd24a','#6ee7ff','#b98cff','#8dff9e','#fff'];
+function burst(){
+ const d=devicePixelRatio||1;
+ if(c.width!==c.clientWidth*d){c.width=c.clientWidth*d;c.height=c.clientHeight*d;x.setTransform(d,0,0,d,0,0)}
+ const bx=Math.random()*c.clientWidth,by=60+Math.random()*c.clientHeight*.5,k=col[Math.random()*col.length|0];
+ for(let i=0;i<70;i++){const a=Math.random()*6.283,v=1+Math.random()*5;P.push({x:bx,y:by,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1,k})}
+ if(!run){run=true;draw()}
+}
+function draw(){
+ x.clearRect(0,0,c.clientWidth,c.clientHeight);
+ P=P.filter(p=>p.l>0);
+ for(const p of P){p.x+=p.u;p.y+=p.v;p.u*=.98;p.v=p.v*.98+.06;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.k;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}
+ if(P.length)requestAnimationFrame(draw);else run=false;
+}
+function show(k){for(let i=0;i<k;i++)setTimeout(burst,i*350)}
+start();
+</script>
+</body>
+</html>
